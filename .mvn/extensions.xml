@@ -14,6 +14,6 @@
     <extension>
         <groupId>org.apache.maven.extensions</groupId>
         <artifactId>maven-enforcer-extension</artifactId>
-        <version>3.7.0</version>
+        <version>3.8.0</version>
     </extension>
 </extensions>
