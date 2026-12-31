@@ -1,16 +1,17 @@
 import javax.xml.xpath.*
 import javax.xml.parsers.DocumentBuilderFactory
 
-def classpath = new File(basedir, ".classpath").getText()
+def builder = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+def classpath = builder.parse(new File(basedir, ".classpath"))
+def external = builder.parse(new File(basedir, "workspace metadata/.classpath"))
 
-assert processXml(classpath, "//classpathentry[@path='src/test/java']/attributes/attribute[@name='ignore_optional_problems']") != null
-assert processXml(classpath, "//classpathentry[@path='src/test/javaWithoutAttributes']/attributes/attribute[@name='ignore_optional_problems']") != null
+assert ignores(classpath, "src/test/java")
+assert ignores(classpath, "src/test/javaWithoutAttributes")
+assert !ignores(classpath, "src/main/java")
+assert ignores(external, "src/test/java")
+assert !ignores(external, "src/main/java")
 
-
-def processXml( String xml, String xpathQuery ) {
+def ignores(document, String path) {
 	def xpath = XPathFactory.newInstance().newXPath()
-	def builder     = DocumentBuilderFactory.newInstance().newDocumentBuilder()
-	def inputStream = new ByteArrayInputStream( xml.bytes )
-	def records     = builder.parse(inputStream).documentElement
-	xpath.evaluate( xpathQuery, records )
+	xpath.evaluate("//classpathentry[@path='$path']/attributes/attribute[@name='ignore_optional_problems']/@value", document) == "true"
 }

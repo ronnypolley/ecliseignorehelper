@@ -37,7 +37,8 @@ public class EclipseIgnoreHelper extends AbstractMojo {
     @Parameter(property = "ignorePaths", required = true)
     private List<String> ignorePaths;
 
-    @Parameter(readonly = true, defaultValue = "${project.basedir}/.classpath")
+    /** Eclipse classpath file to update, relative to the project directory or absolute. */
+    @Parameter(property = "eclipseIgnoreHelper.classpathFile", defaultValue = "${project.basedir}/.classpath")
     private File classpathFile;
 
     @Parameter(property = "ignoreNotEclipseProjects", defaultValue = "true")
@@ -56,6 +57,9 @@ public class EclipseIgnoreHelper extends AbstractMojo {
             	factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
                 DocumentBuilder builder = factory.newDocumentBuilder();
                 Document document = builder.parse(classpathFile);
+                if (!"classpath".equals(document.getDocumentElement().getTagName())) {
+                    throw new IllegalArgumentException("Expected a <classpath> root element");
+                }
 
                 for (String path2Ignore : ignorePaths) {
                     addIgnoreAttribute(document, path2Ignore);

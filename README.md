@@ -52,6 +52,18 @@ This would add the attribute tag `ignore_optional_problems` to the path specifie
 </classpathentry>
 ```
 
+### Use a different .classpath file
+
+By default, the plugin updates `.classpath` in the project directory. If VS Code stores
+it elsewhere, pass the path to the existing file when you build.
+
+```sh
+mvn "-DeclipseIgnoreHelper.classpathFile=/path/to/workspace metadata/.classpath" process-resources
+```
+
+For a shared location, add `<classpathFile>metadata/.classpath</classpathFile>` alongside
+`<ignorePaths>` in the configuration above. Relative paths resolve from the project directory.
+
 ## Build Eclipse-Ignore-Helper
 
 As this is a Apache Maven project, it is easy as 
